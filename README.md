@@ -1,56 +1,77 @@
-# Welcome to your Expo app 👋
+# TapServe — Local Home-Services Booking App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+TapServe is a premium, end-to-end local home-services marketplace built with Expo (SDK 57), TypeScript, and Tailwind CSS (NativeWind). It features separate customer and provider roles, date/time scheduling, Stripe integration, live map tracking, and in-app chat.
 
-## Get started
+## Tech Stack & Architecture
 
-1. Install dependencies
+- **Framework:** Expo SDK 57 (using Expo Router file-based navigation)
+- **State Management:** Zustand (for lightweight, reactive local state persistence)
+- **Database / Auth:** Supabase (with full support for email/password signup and session persistence)
+- **Styling:** NativeWind (Tailwind CSS for React Native) matching specific design tokens (Deep Teal primary, Amber accent, Inter font, `rounded-2xl` elements)
+- **Map Services:** `react-native-maps` with simulated route interpolation for live tracking
+- **Payment Gateway:** Stripe SDK (mocked test mode payment sheet)
+- **Push Notification:** `expo-notifications` for local scheduling
 
+## Project Structure
+
+```
+/src
+  /app           - File-based routing (navigation sheets)
+    /(auth)      - Login, signup, onboarding
+    /(customer)  - Tab navigation for customer (Home list, booking, tracking, history, chat)
+    /(provider)  - Tab navigation for provider (Dashboard, job alerts, earnings)
+  /components    - Reusable atomic UI components (Button, Card, Input, Badge, Text)
+  /lib           - Supabase client, Stripe test config, and static mock data sources
+  /store         - Zustand state stores (Auth, Bookings, Chat, Provider)
+  /types         - TypeScript interface models (User, Provider, Booking, Message)
+```
+
+---
+
+## Mocked vs. Real Services
+
+To enable seamless testing and development out of the box, we have implemented a clean, fully-typed **Mock Layer** that simulates backend workflows.
+
+| Feature | Mocked Behavior | Production Swap Method |
+| :--- | :--- | :--- |
+| **Auth** | Simulates authentication and role routing. Persists mock user to `AsyncStorage`. | Uses `supabase.auth.signInWithPassword` & `signUp`. Tables are synced using `public.profiles`. |
+| **Database** | Stores bookings and messages in `AsyncStorage` with local state synchronizations. | Swap queries inside Zustand stores with `supabase.from('bookings')` / `from('messages')`. |
+| **Stripe** | Presents mock payment sheet; processes test transaction after 1.5s (95% success rate). | Initialize standard payment intent secrets from Node server and call `@stripe/stripe-react-native`. |
+| **Live Tracking** | Animates provider location coordinate along a route to customer destination over 20s. | Hook up real-time geolocation tracking using `expo-location` and push coordinates to database. |
+| **Notifications** | Triggers local scheduling via `expo-notifications` for status changes immediately. | Set up Supabase Edge Functions or DB triggers to send push notifications via Expo Push API. |
+
+---
+
+## Swapping in a Live Backend
+
+### 1. Supabase Setup
+Create a Supabase project and create the following tables:
+- `profiles` (id: uuid primary key, email: text, name: text, role: text, avatar: text)
+- `bookings` (id: uuid primary key, customer_id: uuid, provider_id: uuid, status: text, date: date, time: text, address: text, total: float, instructions: text, created_at: timestamp)
+- `messages` (id: uuid primary key, booking_id: uuid, sender_id: uuid, text: text, created_at: timestamp)
+
+Add your Supabase credentials to a `.env` file:
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+### 2. Stripe Setup
+Follow the Stripe documentation to retrieve your API keys and client secrets. Update `src/lib/stripe.ts` with your publishing keys and call `initPaymentSheet` with valid secrets fetched from your payment server.
+
+---
+
+## How to Run
+
+1. Install dependencies:
    ```bash
    npm install
    ```
-
-2. Start the app
-
+2. Start the Expo development server:
    ```bash
-   npx expo start
+   npm run start
    ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. Run on your desired platform:
+   - For iOS: press `i`
+   - For Android: press `a`
+   - For Web: press `w`
