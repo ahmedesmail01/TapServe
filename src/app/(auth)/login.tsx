@@ -1,6 +1,6 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
-import { View, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, Text as RNText } from 'react-native';
 import { useRouter, Link } from 'expo-router';
 import { useAuthStore } from '../../store/useAuthStore';
 import { Text } from '../../components/ui/Text';
@@ -44,6 +44,14 @@ export default function Login() {
       >
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="px-6 py-6">
           <View className="flex-1 justify-center">
+            {/* ===== DIAGNOSTIC TEST - REMOVE AFTER DEBUGGING ===== */}
+            <View style={{ backgroundColor: 'red', padding: 20, marginBottom: 10 }}>
+              <RNText style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>INLINE STYLE: If you see this red box, inline styles work</RNText>
+            </View>
+            <View className="bg-green-500 p-5 mb-2.5">
+              <RNText className="text-white font-bold text-lg">CLASSNAME: If you see this green box, NativeWind works</RNText>
+            </View>
+            {/* ===== END DIAGNOSTIC TEST ===== */}
             {/* Header */}
             <View className="mb-8">
               <Text variant="h1" className="font-bold text-primary mb-2">TapServe</Text>

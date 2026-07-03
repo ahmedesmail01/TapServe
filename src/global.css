@@ -1,10 +1,16 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
 
-:root {
-  --font-display:
-    Inter, Spline Sans, ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+/* Custom theme variables */
+@theme {
+  --color-primary: #0F766E;
+  --color-primary-light: #149B90;
+  --color-primary-dark: #0B5852;
+  --color-accent: #F59E0B;
+  --color-accent-light: #FBBF24;
+  --color-accent-dark: #D97706;
+  --color-neutral-light: #F3F4F6;
+  --color-neutral-dark: #1F2937;
 }

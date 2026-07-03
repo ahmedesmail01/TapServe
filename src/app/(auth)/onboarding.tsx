@@ -1,6 +1,6 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
-import { View, Image, Dimensions, TouchableOpacity} from 'react-native';
+import { View, Image, Dimensions, TouchableOpacity, Text as RNText } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '../../components/ui/Text';
 import { Button } from '../../components/ui/Button';
@@ -46,6 +46,14 @@ export default function Onboarding() {
 
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-neutral-dark">
+      {/* ===== DIAGNOSTIC TEST ===== */}
+      <View style={{ backgroundColor: 'red', padding: 16, margin: 8 }}>
+        <RNText style={{ color: 'white', fontWeight: 'bold', fontSize: 14 }}>RED = inline styles work</RNText>
+      </View>
+      <View className="bg-green-500 p-4 m-2">
+        <RNText className="text-white font-bold text-sm">GREEN = NativeWind className works</RNText>
+      </View>
+      {/* ===== END DIAGNOSTIC ===== */}
       {/* Skip Button */}
       <View className="items-end px-6 pt-2">
         {currentSlide < SLIDES.length - 1 && (
